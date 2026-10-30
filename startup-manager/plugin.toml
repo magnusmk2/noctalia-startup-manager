@@ -1,0 +1,23 @@
+id = "magnus/startup-manager"
+name = "Startup Manager"
+version = "0.3.0"
+plugin_api = 43
+author = "magnus"
+license = "MIT"
+tags = ["bar", "panel", "system", "utility"]
+icon = "rocket"
+description = "Manage user startup apps and services from your Noctalia bar."
+dependencies = ["systemctl"]
+
+[[widget]]
+id = "startup"
+entry = "widget.luau"
+
+[[panel]]
+id = "manager"
+entry = "panel.luau"
+width = 820
+height = 700
+placement = "attached"
+position = "auto"
+open_near_click = true
