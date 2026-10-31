@@ -13,6 +13,9 @@ endorsed by the Noctalia or Hyprland projects.
   future sessions.
 - Add installed desktop applications to the current user's XDG Autostart
   directory.
+- Set simple, app-specific launch options for user applications; for example,
+  Steam's `-silent` option starts it in the tray rather than opening its main
+  window after login.
 - Search and sort entries, collapse user/system application groups, and view
   source details and service runtime status.
 - Keep system entries, system services, and Hyprland commands view-only.
@@ -63,6 +66,12 @@ The inventory is a convenience view, not a complete or authoritative audit of
 every mechanism that can launch software. Systemd generators, custom session
 scripts, compositor plugins, and other mechanisms may not appear here.
 
+Launch options are passed as simple space-separated arguments in the desktop
+entry's `Exec` field. They are app-specific and are not a universal minimize
+switch. Quoting, shell syntax, and values containing spaces are intentionally
+not accepted. Steam's `-silent` flag hides the main window to the tray; Steam
+client updates can change its exact startup presentation.
+
 ## Development and checks
 
 The plugin source is in [`startup-manager/`](startup-manager/). Validate the
@@ -80,7 +89,7 @@ the host application is not installed in the GitHub runner image.
 ## Releases
 
 The version in `startup-manager/plugin.toml` is the release version. Tags use
-`v<version>` (for example, `v0.3.0`). A tagged release contains a source archive
+`v<version>` (for example, `v0.4.0`). A tagged release contains a source archive
 and its SHA-256 checksum.
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [SECURITY.md](SECURITY.md) for

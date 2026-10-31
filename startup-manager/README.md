@@ -7,6 +7,8 @@ from a Noctalia bar icon.
 
 - **Apps:** add an installed application to your user XDG Autostart folder, and
   enable or disable user autostart entries. Changes affect the next login.
+- **App launch options:** set simple app-specific arguments for user-owned
+  entries, such as Steam's `-silent` option to start in the tray.
 - **User services:** enable or disable systemd user services for future user
   sessions. This does not stop a service that is already running.
 - **System entries and Hyprland:** inspect system-wide autostart entries,
@@ -17,6 +19,12 @@ from a Noctalia bar icon.
 The panel includes search, sorting, collapsible user/system application groups,
 source details, live service state, and refresh. It does not stop running apps
 or services when disabling their next-login startup.
+
+Launch options apply only to user-owned application entries. They are plain,
+space-separated arguments inserted before `.desktop` file/URL placeholders;
+shell syntax, quotes, and argument values containing spaces are not supported.
+The plugin stores the original `Exec` command so you can edit or clear options
+later without reconstructing it.
 
 ## Install
 

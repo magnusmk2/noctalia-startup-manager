@@ -17,6 +17,8 @@ local appsScanned = false
 local actionBusy = {}
 local actionStatus = ""
 local writeNonce = 0
+local launchOptionDrafts = {}
+local editingLaunchOptions = {}
 local items = {}
 local scanErrors = {}
 local scanned = false
@@ -126,6 +128,27 @@ local function boolValue(value)
   return string.lower(value or "") == "true"
 end
 
+local function composeExec(baseCommand, launchOptions)
+  if (baseCommand or "") == "" and (launchOptions or "") ~= "" then
+    return nil, "This application entry has no launch command to add options to."
+  end
+  local tokens = {}
+  for token in string.gmatch(launchOptions or "", "%S+") do
+    if not token:match("^[%w%._/:=+,% -]+$") then
+      return nil, "Use simple, space-separated application options without quotes or shell syntax."
+    end
+    table.insert(tokens, token)
+  end
+  if #tokens == 0 then return baseCommand, nil end
+
+  local additions = table.concat(tokens, " ")
+  local beforePlaceholder, placeholderAndRest = (baseCommand or ""):match("^(.-)(%s+%%[fFuU].*)$")
+  if beforePlaceholder ~= nil then
+    return beforePlaceholder .. " " .. additions .. placeholderAndRest, nil
+  end
+  return (baseCommand or "") .. " " .. additions, nil
+end
+
 local function readAutostartEntries()
   local found = {}
   local ordered = {}
@@ -161,6 +184,8 @@ local function readAutostartEntries()
               scope = isUser and "user" or "system",
               location = path,
               command = fields.Exec or "",
+              baseCommand = fields["X-Noctalia-Startup-Manager-Original-Exec"] or fields.Exec or "",
+              launchOptions = fields["X-Noctalia-Startup-Manager-Args"] or "",
               description = fields.Comment,
               enabled = enabled,
               running = nil,
@@ -561,6 +586,37 @@ local function setItemEnabled(item, enabled)
   end
 end
 
+local function saveLaunchOptions(item)
+  local options = launchOptionDrafts[item.id] or ""
+  local baseCommand = item.baseCommand or item.command or ""
+  local command, validationError = composeExec(baseCommand, options)
+  if command == nil then
+    actionStatus = validationError
+    render()
+    return
+  end
+  local original, readError = noctalia.readFile(item.location)
+  if type(original) ~= "string" then
+    actionStatus = "Could not read " .. item.location .. ": " .. tostring(readError or "unknown error")
+    render()
+    return
+  end
+  local updated = setDesktopEntryValue(original, "X-Noctalia-Startup-Manager-Original-Exec", baseCommand)
+  updated = setDesktopEntryValue(updated, "X-Noctalia-Startup-Manager-Args", options)
+  updated = setDesktopEntryValue(updated, "Exec", command)
+  local written, writeError = writeAtomically(item.location, updated)
+  if not written then
+    actionStatus = "Could not update launch options for " .. item.name .. ": " .. tostring(writeError or "unknown error")
+    render()
+    return
+  end
+  editingLaunchOptions[item.id] = nil
+  launchOptionDrafts[item.id] = nil
+  actionStatus = options == "" and (item.name .. " will use its original launch command.")
+    or (item.name .. " will start with options: " .. options)
+  refreshInventory()
+end
+
 local function categoryButton(category, count)
   return ui.button({
     text = category.label .. "  " .. tostring(count),
@@ -625,6 +681,36 @@ local function itemCard(item)
     table.insert(children, ui.label({ text = item.location or "Unknown", fontSize = 12, color = "on_surface", maxLines = 2 }))
     if item.command ~= nil and item.command ~= "" then
       table.insert(children, ui.label({ text = "Command: " .. item.command, fontSize = 11, color = "on_surface_variant", maxLines = 3 }))
+    end
+    if item.category == "apps" and item.scope == "user" then
+      if editingLaunchOptions[item.id] then
+        table.insert(children, ui.label({ text = "Application-specific launch options", fontSize = 11, fontWeight = "bold", color = "on_surface_variant" }))
+        table.insert(children, ui.input({
+          key = "launch-options-" .. item.id,
+          value = launchOptionDrafts[item.id] or item.launchOptions or "",
+          placeholder = "For Steam, try -silent",
+          controlSize = "sm",
+          onChange = function(value) launchOptionDrafts[item.id] = value or "" end,
+          onSubmit = function() saveLaunchOptions(item) end,
+        }))
+        table.insert(children, ui.label({ text = "Options are specific to each app. Use simple space-separated flags; shell syntax and quoted values are not supported.", fontSize = 10, color = "on_surface_variant", maxLines = 2 }))
+        table.insert(children, ui.row({ gap = 8, justify = "end" }, {
+          ui.button({ text = "Cancel", variant = "ghost", controlSize = "sm", onClick = function() editingLaunchOptions[item.id] = nil; launchOptionDrafts[item.id] = nil; render() end }),
+          ui.button({ text = "Save options", variant = "primary", controlSize = "sm", onClick = function() saveLaunchOptions(item) end }),
+        }))
+      else
+        table.insert(children, ui.row({ align = "center", justify = "space_between" }, {
+          ui.column({ gap = 2, flexGrow = 1 }, {
+            ui.label({ text = "Launch options", fontSize = 11, fontWeight = "bold", color = "on_surface_variant" }),
+            ui.label({ text = item.launchOptions ~= "" and item.launchOptions or "None", fontSize = 11, color = "on_surface" }),
+          }),
+          ui.button({ text = "Edit options", variant = "outline", controlSize = "sm", onClick = function()
+            launchOptionDrafts[item.id] = item.launchOptions or ""
+            editingLaunchOptions[item.id] = true
+            render()
+          end }),
+        }))
+      end
     end
     if item.description ~= nil and item.description ~= "" then
       table.insert(children, ui.label({ text = item.description, fontSize = 12, color = "on_surface_variant", maxLines = 3 }))
