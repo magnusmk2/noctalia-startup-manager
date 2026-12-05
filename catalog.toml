@@ -1,11 +1,11 @@
 [[plugin]]
 id = "magnus/startup-manager"
 name = "Startup Manager"
-version = "0.4.0"
+version = "1.0.1"
 author = "magnus"
 license = "MIT"
 icon = "rocket"
-description = "Manage user startup apps and services from your Noctalia bar."
+description = "Choose which apps and services start when you sign in, and see why an entry will not start."
 plugin_api = 43
 tags = ["bar", "panel", "system", "utility"]
 dependencies = ["systemctl"]

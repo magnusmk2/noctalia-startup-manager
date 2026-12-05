@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_DIR = ROOT / "startup-manager"
 MAX_FILE_SIZE = 2_000_000
+# Binary files allowed by path: the Noctalia plugin store thumbnail.
+BINARY_ALLOWLIST = {"startup-manager/thumbnail.webp"}
 
 
 def fail(message: str) -> None:
@@ -61,6 +63,8 @@ def main() -> None:
             fail(f"symlinks are not allowed in published source: {relative}")
         if path.stat().st_size > MAX_FILE_SIZE:
             fail(f"unexpectedly large file: {relative}")
+        if relative in BINARY_ALLOWLIST:
+            continue
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:

@@ -1,10 +1,10 @@
--- Small, always-visible bar entry for opening the Startup Manager panel.
+-- Bar icon that opens the Startup Manager panel.
 
 local PANEL_ID = "magnus/startup-manager:manager"
 
 function update()
   barWidget.setGlyph("rocket")
-  barWidget.setTooltip("Startup Manager")
+  barWidget.setTooltip(noctalia.tr("widget.tooltip"))
 end
 
 function onClick()

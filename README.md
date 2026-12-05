@@ -9,16 +9,24 @@ endorsed by the Noctalia or Hyprland projects.
 
 - Inspect XDG Autostart applications, user and system systemd services, and
   commands found in the Hyprland Lua startup file.
-- Enable or disable user XDG Autostart entries and user systemd services for
-  future sessions.
-- Add installed desktop applications to the current user's XDG Autostart
-  directory.
-- Set simple, app-specific launch options for user applications; for example,
-  Steam's `-silent` option starts it in the tray rather than opening its main
-  window after login.
-- Search and sort entries, collapse user/system application groups, and view
-  source details and service runtime status.
-- Keep system entries, system services, and Hyprland commands view-only.
+- Turn autostart applications on or off for future sessions. Turning an entry
+  off writes `Hidden=true`, which `systemd-xdg-autostart-generator` honours;
+  `X-GNOME-Autostart-enabled=false` alone is ignored by systemd.
+- Turn system autostart entries off without administrator access, through a
+  same-named user override in `~/.config/autostart` as the XDG Autostart
+  specification allows. **Reset to system default** removes the override.
+- See why an entry will not start: a missing `TryExec` program, `OnlyShowIn`
+  or `NotShowIn` excluding the current desktop, `X-GNOME-Autostart-Phase`, or
+  `X-systemd-skip`.
+- See whether each app is running and its memory use, read from the app's own
+  `app-<name>@autostart.service` unit.
+- Add installed applications, and remove your own entries with confirmation.
+- Set simple, app-specific launch options; flags already in the command (such
+  as Steam's `-silent`) are shown, and the original command can be restored.
+- Enable or disable user systemd services for future sessions, and start, stop
+  or restart them now.
+- Open or reveal each entry's source file. Search and sort entries.
+- Keep system services and Hyprland commands view-only.
 
 Disabling an item changes whether it starts in a future session. It does not
 stop an application or service that is already running.
@@ -57,10 +65,12 @@ Noctalia, and add its widget to a bar.
 
 Noctalia plugins are trusted code. This plugin reads startup files and systemd
 state, writes user-owned XDG Autostart files when you enable, disable, or add an
-application, and invokes `systemctl --user enable|disable <unit>` when you
-change a user service. It does not request administrator privileges, stop
-running services, edit system files, edit Hyprland configuration, or modify
-Noctalia core files. Review the source before installing it.
+application, or create, reset or remove a user override, and invokes
+`systemctl --user enable|disable|start|stop|restart <unit>` when you act on a
+user service. It does not request administrator privileges, edit system files,
+edit Hyprland configuration, or modify Noctalia core files. Turning an entry
+off does not stop it if it is already running. Review the source before
+installing it.
 
 The inventory is a convenience view, not a complete or authoritative audit of
 every mechanism that can launch software. Systemd generators, custom session
@@ -80,7 +90,13 @@ repository metadata and run Noctalia's plugin linter locally with:
 ```sh
 python3 scripts/check_project.py
 noctalia plugins lint startup-manager
+luau startup-manager/tests/desktop_test.luau   # desktop-entry rules
+startup-manager/tests/panel_test.sh            # panel behaviour against host stubs
 ```
+
+`startup-manager/tests/container/` builds a disposable rootless CachyOS desktop
+(headless Sway, virtual pointer and keyboard) for clicking through the panel
+without touching your session; see its README.
 
 The GitHub Actions workflow checks project metadata and publication contents.
 The Noctalia linter is run locally against the installed Noctalia CLI because
