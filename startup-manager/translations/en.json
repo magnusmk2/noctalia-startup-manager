@@ -1,0 +1,110 @@
+{
+  "widget": {
+    "tooltip": "Startup Manager"
+  },
+  "title": "Startup",
+  "subtitle": "What starts when you sign in",
+  "tabs": {
+    "apps": "Apps",
+    "user_services": "Services",
+    "hyprland": "Hyprland",
+    "system_services": "System"
+  },
+  "descriptions": {
+    "apps": "Desktop entries started at sign-in by systemd's XDG Autostart support.",
+    "user_services": "systemd services for your user session.",
+    "hyprland": "Commands in your Hyprland startup configuration. View only.",
+    "system_services": "Enabled system-wide services. View only."
+  },
+  "actions": {
+    "add": "Add application",
+    "refresh": "Refresh",
+    "close": "Close",
+    "sort_name": "Sort by name",
+    "sort_enabled": "Show enabled first",
+    "details": "Details",
+    "open_file": "Open file",
+    "reveal": "Show in folder",
+    "remove": "Remove",
+    "confirm_remove": "Remove this entry?",
+    "confirm": "Remove",
+    "cancel": "Cancel",
+    "reset": "Reset to system default",
+    "start": "Start now",
+    "stop": "Stop now",
+    "restart": "Restart",
+    "edit_options": "Edit options",
+    "save_options": "Save",
+    "restore_command": "Restore original command",
+    "back": "Back",
+    "add_one": "Add"
+  },
+  "groups": {
+    "user": "Your entries",
+    "system": "System entries"
+  },
+  "summary": "{shown} shown · {enabled} start at login · {running} running",
+  "refreshed": "Refreshed {time}",
+  "search": "Search",
+  "search_apps": "Search installed applications",
+  "scanning": "Reading startup sources…",
+  "finding_apps": "Finding installed applications…",
+  "empty": "Nothing here",
+  "no_match": "No matching items",
+  "add_title": "Add an application",
+  "already_added": "Added",
+  "running": "Running",
+  "not_running": "Not running",
+  "view_only": "View only",
+  "source": {
+    "user": "Your autostart entry",
+    "override": "System entry, changed by you",
+    "system": "System autostart entry",
+    "user_service": "User service · {state}",
+    "system_service": "System service · {state}",
+    "hyprland": "Hyprland config, line {line}"
+  },
+  "reason": {
+    "hidden": "Turned off",
+    "skipped": "Skipped by X-systemd-skip",
+    "gnome_phase": "Started only by GNOME Session",
+    "try_exec": "Program not installed (TryExec)",
+    "no_exec": "No command to run",
+    "only_show_in": "Only for {desktops}",
+    "not_show_in": "Not started on this desktop",
+    "static": "Started by other units, not at login"
+  },
+  "detail": {
+    "file": "File",
+    "command": "Command",
+    "unit": "systemd unit",
+    "options": "Launch options",
+    "options_none": "None",
+    "options_hint": "Space-separated flags, such as Steam's -silent. Quotes and shell syntax are not supported.",
+    "complex_exec": "This command uses quoting, so edit the file directly.",
+    "memory": "Memory {value}",
+    "next_login": "Changes apply at your next sign-in. Turning off does not stop a running app."
+  },
+  "status": {
+    "enabled": "{name} will start at your next sign-in.",
+    "disabled": "{name} will not start at your next sign-in.",
+    "added": "{name} will start at your next sign-in.",
+    "removed": "Removed {name}.",
+    "reset": "{name} now follows the system default.",
+    "options_saved": "Saved launch options for {name}.",
+    "restored": "Restored the original command for {name}.",
+    "invalid_options": "Use plain space-separated flags without quotes or shell syntax.",
+    "complex_exec": "This command uses quoting, so edit the file directly.",
+    "write_failed": "Could not write {path}: {error}",
+    "read_failed": "Could not read {path}: {error}",
+    "remove_failed": "Could not remove {path}: {error}",
+    "command_failed": "{command} failed: {error}",
+    "query_failed": "Could not read {what}.",
+    "autostart_inactive": "xdg-desktop-autostart.target is not active, so autostart apps may not run in this session.",
+    "service_enable": "{unit} will start with your session.",
+    "service_disable": "{unit} will not start with your session.",
+    "service_start": "Started {unit}.",
+    "service_stop": "Stopped {unit}.",
+    "service_restart": "Restarted {unit}."
+  }
+}

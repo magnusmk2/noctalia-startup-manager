@@ -1,37 +1,60 @@
 # Startup Manager
 
-Manage user applications and services that start with your desktop session,
-from a Noctalia bar icon.
+Choose what starts when you sign in, from a bar icon. The panel lists XDG
+Autostart apps, user and system systemd services, and Hyprland startup
+commands. For each entry it shows whether the entry will start, the reason if
+it will not, and whether it is running now.
 
-## What it manages
+## Plugin
 
-- **Apps:** add an installed application to your user XDG Autostart folder, and
-  enable or disable user autostart entries. Changes affect the next login.
-- **App launch options:** set simple app-specific arguments for user-owned
-  entries, such as Steam's `-silent` option to start in the tray.
-- **User services:** enable or disable systemd user services for future user
-  sessions. This does not stop a service that is already running.
-- **System entries and Hyprland:** inspect system-wide autostart entries,
-  enabled system services, and compositor startup commands. These remain
-  view-only because they can affect the whole desktop or require administrator
-  access.
+| Field | Value |
+| --- | --- |
+| ID | `magnus/startup-manager` |
+| Entries | bar widget: `startup`; panel: `manager` |
 
-The panel includes search, sorting, collapsible user/system application groups,
-source details, live service state, and refresh. It does not stop running apps
-or services when disabling their next-login startup.
+Open the panel from a keybind or script:
 
-Launch options apply only to user-owned application entries. They are plain,
-space-separated arguments inserted before `.desktop` file/URL placeholders;
-shell syntax, quotes, and argument values containing spaces are not supported.
-The plugin stores the original `Exec` command so you can edit or clear options
-later without reconstructing it.
+```sh
+noctalia msg panel-toggle magnus/startup-manager:manager
+```
 
-## Install
+Pass `apps`, `user_services`, `hyprland`, `system_services` or `add-apps` as a
+second argument to open a specific tab, or to go straight to adding an app.
 
-Install or copy `magnus-startup-manager` into
-`$XDG_DATA_HOME/noctalia/plugins/`, enable it in Noctalia, then add the
-**Startup Manager** widget to a bar. Click its rocket icon to open the panel.
+## Requirements
 
-The plugin invokes `systemctl --user` to enable or disable user services and
-writes only user-owned XDG Autostart files. It does not modify system files,
-Hyprland configuration, or Noctalia core files.
+`systemctl` (systemd) must be on `PATH`. Autostart apps are launched by
+`systemd-xdg-autostart-generator` through `xdg-desktop-autostart.target`. The
+panel warns you if that target is not active in your session.
+
+## Usage
+
+Add the **Startup Manager** widget (`startup`) to a bar and click its rocket
+icon.
+
+- **Apps:** the switch turns an entry on or off for your next sign-in. Turning
+  an entry off writes `Hidden=true`, which systemd honours, and
+  `X-GNOME-Autostart-enabled=false` for GNOME-style tools. System entries
+  from `/etc/xdg/autostart` are changed through a user copy in
+  `~/.config/autostart` with the same name, so no administrator access is
+  needed. **Reset to system default** deletes that copy. Use **+** to add an
+  installed application.
+- **Why an entry will not start:** the panel applies the same rules as
+  systemd. It flags entries whose `TryExec` program is missing, entries
+  limited to other desktops by `OnlyShowIn` or `NotShowIn`, entries left to
+  GNOME Session by `X-GNOME-Autostart-Phase`, and entries marked
+  `X-systemd-skip`.
+- **Running state:** the panel reads each entry's own
+  `app-<name>@autostart.service` unit and shows its memory use when the app is
+  running.
+- **Launch options:** for your own entries, edit the flags between the
+  program and its file placeholders, such as Steam's `-silent`. The first
+  command the plugin replaces is kept, so **Restore original command** can
+  undo the change. Commands that use quoting can only be edited by hand.
+- **Services:** the switch enables or disables a user service for future
+  sessions. Details also offer **Start now**, **Stop now** and **Restart**.
+  System services and Hyprland commands are view only.
+- **Details:** open or reveal the source file, and see the systemd unit and
+  the command.
+
+Turning an entry off does not stop a running app or service.

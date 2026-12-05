@@ -23,6 +23,9 @@ FILES = [
     Path("startup-manager/plugin.toml"),
     Path("startup-manager/widget.luau"),
     Path("startup-manager/panel.luau"),
+    Path("startup-manager/desktop.luau"),
+    Path("startup-manager/translations/en.json"),
+    Path("startup-manager/thumbnail.webp"),
     Path("scripts/check_project.py"),
     Path("scripts/release.py"),
 ]
